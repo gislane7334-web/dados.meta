@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Executivo | Instagram</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --brand: #5b5bd6;
+      --brand-2: #8b5cf6;
+      --green: #0f9d7a;
+      --amber: #c0841a;
+      --red: #dc2626;
+      --shadow: 0 16px 40px rgba(15, 23, 42, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+      color: var(--ink);
+    }
+    .container {
+      width: min(1520px, 96vw);
+      margin: 16px auto 28px;
+      display: grid;
+      gap: 14px;
+    }
+    .panel {
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+      padding: 18px 20px;
+      align-items: stretch;
+    }
+    .title h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+    .title p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #dbeafe;
+    }
+    .executive-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 45%, #8b5cf6 100%);
+      color: white;
+      display: grid;
+      gap: 10px;
+    }
+    .executive-box h2 { margin: 0; font-size: 16px; opacity: .92; }
+    .executive-box .big { font-size: 32px; font-weight: 800; line-height: 1; }
+    .executive-box small { opacity: .85; }
+    .insights-mini { display: grid; gap: 8px; }
+    .insights-mini div {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.12);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .kpi { padding: 16px; min-height: 110px; }
+    .kpi .label { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .value { font-size: 30px; font-weight: 800; margin-top: 8px; }
+    .kpi .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.4fr .9fr;
+      gap: 14px;
+    }
+    .panel-pad { padding: 16px 18px; }
+    .section-title { display:flex; justify-content:space-between; align-items:end; gap:10px; margin-bottom: 12px; }
+    .section-title h3 { margin:0; font-size: 18px; }
+    .section-title span { color: var(--muted); font-size: 12px; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 10px; }
+    .btn {
+      border: 1px solid #dbe3f0;
+      background: white;
+      color: #334155;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .btn.active { background: #111827; color:white; border-color: #111827; }
+    .btn.secondary.active { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .chart-wrap {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+      padding: 12px;
+    }
+    #lineChart { width: 100%; height: 330px; display: block; }
+    .legend { display:flex; gap:14px; flex-wrap:wrap; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .legend b { color: var(--ink); }
+    .right-col { display:grid; gap:14px; }
+    .funnel-step { margin-bottom: 12px; }
+    .funnel-row { display:flex; justify-content:space-between; font-size: 13px; margin-bottom: 6px; }
+    .bar { height: 14px; border-radius: 999px; background: #edf2f7; overflow:hidden; }
+    .bar > span { height: 100%; display:block; border-radius: 999px; background: linear-gradient(90deg, #4f46e5 0%, #8b5cf6 100%); }
+    .metrics-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:14px; }
+    .insight-list, .attention-list { display:grid; gap:10px; }
+    .note { padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
+    .note.good { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .note.warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+    .footer { color: var(--muted); font-size: 12px; text-align:right; padding: 0 6px; }
+    .small-card { padding: 14px 16px; }
+    .small-card h4 { margin:0 0 10px; font-size: 14px; }
+    .ranking { display:grid; gap:10px; }
+    .rank-item { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid var(--line); border-radius: 12px; background:#fff; font-size:13px; }
+    .muted { color: var(--muted); }
+    .badge { font-size:11px; padding:4px 8px; border-radius:999px; font-weight:800; }
+    .badge.green { background:#dcfce7; color:#166534; }
+    .badge.amber { background:#fef3c7; color:#92400e; }
+    .badge.violet { background:#ede9fe; color:#6d28d9; }
+    .compare-table { width:100%; border-collapse: collapse; font-size:12px; }
+    .compare-table th,.compare-table td { padding:8px 6px; border-bottom: 1px solid var(--line); text-align:right; }
+    .compare-table th:first-child,.compare-table td:first-child { text-align:left; }
+    @media (max-width: 1200px) {
+      .hero,.grid-main,.metrics-grid { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .container { width: min(98vw, 98vw); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="panel hero">
+      <div class="title">
+        <h1>Dashboard Executivo • Instagram</h1>
+        <p>Janela analisada: <b>2026-04-23</b> a <b>2026-04-29</b> (7 dias). Base consolidada em tela única, com padronização diária e preenchimento de lacunas com zero quando ausentes na fonte.</p>
+        <div class="pill-row">
+          <div class="pill">Visão única para diretoria</div>
+          <div class="pill">Leitura em 1 tela</div>
+          <div class="pill">Interativo por indicador</div>
+          <div class="pill">Dados tratados e harmonizados</div>
+        </div>
+      </div>
+      <div class="executive-box">
+        <h2>Resumo executivo</h2>
+        <div class="big">14.2%</div>
+        <small>taxa de engajamento sobre o alcance no período</small>
+        <div class="insights-mini">
+          <div><b>Tração:</b> 129 visitas, 25 cliques e 24 novos seguidores.</div>
+          <div><b>Eficiência:</b> 19.4% das visitas avançaram para clique no link.</div>
+          <div><b>Padrão:</b> queda no meio da janela com recuperação visível entre 27 e 29/04.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="panel kpi"><div class="label">Seguidores ganhos</div><div class="value">24</div><div class="sub">Média diária: 3.4</div></div>
+      <div class="panel kpi"><div class="label">Visitas ao perfil</div><div class="value">129</div><div class="sub">Conversão para seguidor: 18.6%</div></div>
+      <div class="panel kpi"><div class="label">Cliques no link</div><div class="value">25</div><div class="sub">Conversão visita → clique: 19.4%</div></div>
+      <div class="panel kpi"><div class="label">Interações</div><div class="value">371</div><div class="sub">Média diária: 53.0</div></div>
+      <div class="panel kpi"><div class="label">Alcance</div><div class="value">2619</div><div class="sub">Média diária: 374.1</div></div>
+      <div class="panel kpi"><div class="label">Visualizações</div><div class="value">6471</div><div class="sub">Views por conta alcançada: 2.47</div></div>
+    </section>
+
+    <section class="grid-main">
+      <div class="panel panel-pad">
+        <div class="section-title">
+          <div>
+            <h3>Tendência diária dos indicadores</h3>
+            <span>Selecione um KPI para leitura detalhada ou compare todos em escala normalizada.</span>
+          </div>
+        </div>
+        <div class="controls" id="metricButtons"></div>
+        <div class="controls">
+          <button class="btn secondary active" data-mode="single">Indicador selecionado</button>
+          <button class="btn secondary" data-mode="normalized">Todos normalizados</button>
+        </div>
+        <div class="chart-wrap">
+          <svg id="lineChart" viewBox="0 0 920 330" preserveAspectRatio="none"></svg>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="panel panel-pad">
+          <div class="section-title"><div><h3>Funil executivo</h3><span>Eficiência do alcance até conversão</span></div></div>
+          <div id="funnel"></div>
+        </div>
+        <div class="panel small-card">
+          <h4>Dias de destaque</h4>
+          <div class="ranking" id="ranking"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-grid">
+      <div class="panel panel-pad">
+        <div class="section-title"><div><h3>Insights prioritários</h3><span>Leitura executiva imediata</span></div></div>
+        <div class="insight-list" id="insightsList"></div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="section-title"><div><h3>Pontos de atenção</h3><span>Riscos e ajustes recomendados</span></div></div>
+        <div class="attention-list" id="attentionList"></div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="section-title"><div><h3>Comparativo resumido</h3><span>Primeiro vs último dia do período</span></div></div>
+        <table class="compare-table" id="compareTable"></table>
+      </div>
+    </section>
+
+    <div class="footer">Dashboard gerado a partir dos 6 arquivos enviados pelo usuário. Recomendado para apresentação em tela cheia.</div>
+  </div>
+
+  <script>
+    const DATA = {"period": {"start": "2026-04-23", "end": "2026-04-29", "days": 7}, "kpis": {"followers_total": 24, "profile_visits_total": 129, "link_clicks_total": 25, "interactions_total": 371, "reach_total": 2619, "views_total": 6471, "engagement_rate_reach": 14.2, "visit_to_click_rate": 19.4, "visit_to_follower_rate": 18.6, "views_per_reached_account": 2.47}, "daily_averages": {"followers": 3.4, "profile_visits": 18.4, "link_clicks": 3.6, "content_interactions": 53.0, "reach": 374.1, "views": 924.4}, "maxima": {"followers": {"date": "2026-04-23", "value": 7, "imputed": false}, "profile_visits": {"date": "2026-04-28", "value": 29, "imputed": false}, "link_clicks": {"date": "2026-04-28", "value": 6, "imputed": false}, "content_interactions": {"date": "2026-04-23", "value": 127, "imputed": false}, "reach": {"date": "2026-04-27", "value": 511, "imputed": false}, "views": {"date": "2026-04-23", "value": 1531, "imputed": false}}, "minima": {"followers": {"date": "2026-04-26", "value": 0, "imputed": true}, "profile_visits": {"date": "2026-04-26", "value": 5, "imputed": false}, "link_clicks": {"date": "2026-04-25", "value": 0, "imputed": false}, "content_interactions": {"date": "2026-04-26", "value": 15, "imputed": false}, "reach": {"date": "2026-04-24", "value": 243, "imputed": false}, "views": {"date": "2026-04-26", "value": 375, "imputed": false}}, "changes_first_vs_last_pct": {"followers": -100.0, "profile_visits": 12.5, "link_clicks": 66.7, "content_interactions": -34.6, "reach": -21.7, "views": -6.7}, "trend_slopes": {"followers": -0.86, "profile_visits": 2.32, "link_clicks": 0.61, "content_interactions": -2.82, "reach": 14.57, "views": 35.75}, "series": {"followers": [{"date": "2026-04-23", "value": 7, "imputed": false}, {"date": "2026-04-24", "value": 5, "imputed": false}, {"date": "2026-04-25", "value": 5, "imputed": false}, {"date": "2026-04-26", "value": 0, "imputed": true}, {"date": "2026-04-27", "value": 2, "imputed": false}, {"date": "2026-04-28", "value": 5, "imputed": false}, {"date": "2026-04-29", "value": 0, "imputed": true}], "profile_visits": [{"date": "2026-04-23", "value": 24, "imputed": false}, {"date": "2026-04-24", "value": 10, "imputed": false}, {"date": "2026-04-25", "value": 8, "imputed": false}, {"date": "2026-04-26", "value": 5, "imputed": false}, {"date": "2026-04-27", "value": 26, "imputed": false}, {"date": "2026-04-28", "value": 29, "imputed": false}, {"date": "2026-04-29", "value": 27, "imputed": false}], "link_clicks": [{"date": "2026-04-23", "value": 3, "imputed": false}, {"date": "2026-04-24", "value": 3, "imputed": false}, {"date": "2026-04-25", "value": 0, "imputed": false}, {"date": "2026-04-26", "value": 3, "imputed": false}, {"date": "2026-04-27", "value": 5, "imputed": false}, {"date": "2026-04-28", "value": 6, "imputed": false}, {"date": "2026-04-29", "value": 5, "imputed": false}], "content_interactions": [{"date": "2026-04-23", "value": 127, "imputed": false}, {"date": "2026-04-24", "value": 37, "imputed": false}, {"date": "2026-04-25", "value": 19, "imputed": false}, {"date": "2026-04-26", "value": 15, "imputed": false}, {"date": "2026-04-27", "value": 34, "imputed": false}, {"date": "2026-04-28", "value": 56, "imputed": false}, {"date": "2026-04-29", "value": 83, "imputed": false}], "reach": [{"date": "2026-04-23", "value": 428, "imputed": false}, {"date": "2026-04-24", "value": 243, "imputed": false}, {"date": "2026-04-25", "value": 298, "imputed": false}, {"date": "2026-04-26", "value": 324, "imputed": false}, {"date": "2026-04-27", "value": 511, "imputed": false}, {"date": "2026-04-28", "value": 480, "imputed": false}, {"date": "2026-04-29", "value": 335, "imputed": false}], "views": [{"date": "2026-04-23", "value": 1531, "imputed": false}, {"date": "2026-04-24", "value": 658, "imputed": false}, {"date": "2026-04-25", "value": 505, "imputed": false}, {"date": "2026-04-26", "value": 375, "imputed": false}, {"date": "2026-04-27", "value": 817, "imputed": false}, {"date": "2026-04-28", "value": 1157, "imputed": false}, {"date": "2026-04-29", "value": 1428, "imputed": false}]}, "labels": {"followers": "Seguidores no Instagram", "profile_visits": "Visitas ao perfil", "link_clicks": "Cliques no link", "content_interactions": "Interações com o conteúdo", "reach": "Alcance", "views": "Visualizações"}, "missing_treatment": {"followers": ["2026-04-26", "2026-04-29"]}, "insights": ["Engajamento forte: interações equivalem a 14.2% do alcance no período, acima de uma referência saudável para conteúdo orgânico.", "Boa eficiência de intenção: 19.4% das visitas ao perfil avançaram para clique no link.", "Conversão relevante do perfil para seguidores: 18.6% das visitas geraram novos seguidores.", "Houve queda de desempenho no meio da janela, seguida de recuperação consistente entre 27 e 29/04, com retomada de alcance, cliques e visualizações.", "O melhor dia do período foi 2026-04-23: concentrou pico ou quase pico em múltiplos indicadores, sugerindo conteúdo/horário acima da média."], "attention_points": ["A série de seguidores tinha lacunas em 2026-04-26, 2026-04-29 e foi completada com zero para manter comparabilidade diária.", "A performance está concentrada em poucos picos de interação; vale identificar o formato e a pauta dos melhores posts para replicação.", "O alcance encerrou o período abaixo do primeiro dia, apesar da recuperação recente; a constância ainda merece atenção."]};
+    const COLORS = {
+      followers: '#22c55e',
+      profile_visits: '#0ea5e9',
+      link_clicks: '#f59e0b',
+      content_interactions: '#8b5cf6',
+      reach: '#ec4899',
+      views: '#4f46e5'
+    };
+
+    const metricOrder = ['followers','profile_visits','link_clicks','content_interactions','reach','views'];
+    let currentMetric = 'views';
+    let mode = 'single';
+
+    const labels = DATA.series.followers.map(d => formatDate(d.date));
+
+    function formatDate(dateStr) {
+      const [y,m,d] = dateStr.split('-');
+      return `${d}/${m}`;
+    }
+
+    function metricValues(key) {
+      return DATA.series[key].map(d => d.value);
+    }
+
+    function buildMetricButtons() {
+      const host = document.getElementById('metricButtons');
+      host.innerHTML = '';
+      metricOrder.forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'btn' + (key === currentMetric ? ' active' : '');
+        btn.textContent = DATA.labels[key];
+        btn.onclick = () => { currentMetric = key; update(); };
+        host.appendChild(btn);
+      });
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+        btn.onclick = () => { mode = btn.dataset.mode; update(); };
+      });
+    }
+
+    function lineChartSvg(seriesList, normalized=false) {
+      const svg = document.getElementById('lineChart');
+      const W = 920, H = 330;
+      const m = {l: 56, r: 20, t: 18, b: 42};
+      const innerW = W - m.l - m.r;
+      const innerH = H - m.t - m.b;
+      const flat = seriesList.flatMap(s => s.values);
+      const maxVal = Math.max(...flat, 1);
+      const minVal = 0;
+      const x = i => m.l + (innerW * i / (labels.length - 1 || 1));
+      const y = v => m.t + innerH - ((v - minVal) / (maxVal - minVal || 1)) * innerH;
+      let html = '';
+
+      // grid
+      for (let i = 0; i <= 4; i++) {
+        const gy = m.t + innerH * i / 4;
+        const gv = Math.round(maxVal - (maxVal * i / 4));
+        html += `<line x1="${m.l}" y1="${gy}" x2="${W-m.r}" y2="${gy}" stroke="#e5e7eb" stroke-dasharray="4 4"/>`;
+        html += `<text x="${m.l-10}" y="${gy+4}" text-anchor="end" fill="#6b7280" font-size="11">${gv}</text>`;
+      }
+      labels.forEach((lab, i) => {
+        html += `<text x="${x(i)}" y="${H-14}" text-anchor="middle" fill="#6b7280" font-size="11">${lab}</text>`;
+      });
+
+      seriesList.forEach(s => {
+        const pts = s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+        const area = s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ') + ` ${x(labels.length-1)},${m.t+innerH} ${x(0)},${m.t+innerH}`;
+        if(seriesList.length === 1) {
+          html += `<polygon points="${area}" fill="${s.color}22"></polygon>`;
+        }
+        html += `<polyline fill="none" stroke="${s.color}" stroke-width="${seriesList.length===1 ? 4 : 2.4}" points="${pts}" stroke-linejoin="round" stroke-linecap="round"></polyline>`;
+        s.values.forEach((v, i) => {
+          html += `<circle cx="${x(i)}" cy="${y(v)}" r="${seriesList.length===1 ? 4 : 3}" fill="${s.color}"></circle>`;
+        });
+      });
+      svg.innerHTML = html;
+    }
+
+    function buildLegend(seriesList, normalized=false) {
+      const host = document.getElementById('legend');
+      if (seriesList.length === 1) {
+        const key = seriesList[0].key;
+        const maxPoint = DATA.maxima[key];
+        const change = DATA.changes_first_vs_last_pct[key];
+        const avg = DATA.daily_averages[key];
+        host.innerHTML = `
+          <div><b>${DATA.labels[key]}</b></div>
+          <div>Pico: <b>${maxPoint.value}</b> em <b>${formatDate(maxPoint.date)}</b></div>
+          <div>Média: <b>${avg}</b></div>
+          <div>1º vs último dia: <b>${change === null ? 'n/d' : (change > 0 ? '+' : '') + change + '%'} </b></div>
+        `;
+      } else {
+        host.innerHTML = seriesList.map(s => `<div><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s.color};margin-right:6px"></span>${DATA.labels[s.key]}</div>`).join('');
+      }
+    }
+
+    function updateChart() {
+      if (mode === 'single') {
+        const vals = metricValues(currentMetric);
+        const seriesList = [{ key: currentMetric, color: COLORS[currentMetric], values: vals }];
+        lineChartSvg(seriesList, false);
+        buildLegend(seriesList, false);
+      } else {
+        const seriesList = metricOrder.map(key => {
+          const vals = metricValues(key);
+          const max = Math.max(...vals, 1);
+          return { key, color: COLORS[key], values: vals.map(v => +(v / max * 100).toFixed(1)) };
+        });
+        lineChartSvg(seriesList, true);
+        buildLegend(seriesList, true);
+      }
+    }
+
+    function buildFunnel() {
+      const stages = [
+        { label: 'Alcance', value: DATA.kpis.reach_total, ratio: 100 },
+        { label: 'Visitas ao perfil', value: DATA.kpis.profile_visits_total, ratio: DATA.kpis.profile_visits_total / DATA.kpis.reach_total * 100 },
+        { label: 'Cliques no link', value: DATA.kpis.link_clicks_total, ratio: DATA.kpis.link_clicks_total / DATA.kpis.profile_visits_total * 100 },
+        { label: 'Seguidores ganhos', value: DATA.kpis.followers_total, ratio: DATA.kpis.followers_total / DATA.kpis.profile_visits_total * 100 }
+      ];
+      document.getElementById('funnel').innerHTML = stages.map((s, i) => `
+        <div class="funnel-step">
+          <div class="funnel-row"><span>${s.label}</span><b>${s.value}</b></div>
+          <div class="bar"><span style="width:${Math.max(12, s.ratio)}%"></span></div>
+          <div class="muted" style="font-size:12px;margin-top:6px;">${i===0 ? 'Base total do funil' : 'Eficiência relativa: ' + s.ratio.toFixed(1) + '%'} </div>
+        </div>
+      `).join('');
+    }
+
+    function buildRanking() {
+      const scoreByDate = labels.map((lab, i) => {
+        const keys = ['profile_visits','link_clicks','content_interactions','reach','views'];
+        let score = 0;
+        keys.forEach(k => {
+          const vals = metricValues(k);
+          const max = Math.max(...vals, 1);
+          score += vals[i] / max;
+        });
+        return { dateLabel: lab, dateRaw: DATA.series.views[i].date, score };
+      }).sort((a,b) => b.score - a.score);
+
+      const best = scoreByDate[0];
+      const second = scoreByDate[1];
+      const worst = scoreByDate[scoreByDate.length - 1];
+      document.getElementById('ranking').innerHTML = `
+        <div class="rank-item"><div><span class="badge violet">Top 1</span> <b>${best.dateLabel}</b><div class="muted">Melhor composição geral de performance</div></div><div><b>${best.score.toFixed(2)}</b></div></div>
+        <div class="rank-item"><div><span class="badge green">Top 2</span> <b>${second.dateLabel}</b><div class="muted">Dia acima da média com boa tração</div></div><div><b>${second.score.toFixed(2)}</b></div></div>
+        <div class="rank-item"><div><span class="badge amber">Atenção</span> <b>${worst.dateLabel}</b><div class="muted">Menor intensidade relativa do período</div></div><div><b>${worst.score.toFixed(2)}</b></div></div>
+      `;
+    }
+
+    function buildNarratives() {
+      document.getElementById('insightsList').innerHTML = DATA.insights.map(t => `<div class="note good">${t}</div>`).join('');
+      document.getElementById('attentionList').innerHTML = DATA.attention_points.map(t => `<div class="note warn">${t}</div>`).join('');
+    }
+
+    function buildCompareTable() {
+      const rows = metricOrder.map(key => {
+        const vals = metricValues(key);
+        const first = vals[0];
+        const last = vals[vals.length - 1];
+        const change = DATA.changes_first_vs_last_pct[key];
+        const signal = change === null ? 'n/d' : `${change > 0 ? '+' : ''}${change}%`;
+        return `<tr><td>${DATA.labels[key]}</td><td>${first}</td><td>${last}</td><td><b>${signal}</b></td></tr>`;
+      }).join('');
+      document.getElementById('compareTable').innerHTML = `<thead><tr><th>Indicador</th><th>1º dia</th><th>Último dia</th><th>Variação</th></tr></thead><tbody>${rows}</tbody>`;
+    }
+
+    function update() {
+      buildMetricButtons();
+      updateChart();
+      buildFunnel();
+      buildRanking();
+      buildNarratives();
+      buildCompareTable();
+    }
+
+    update();
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
